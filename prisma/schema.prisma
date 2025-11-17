@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  name         String?
+  travelerType TravelerType?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  searches  Search[]
+  favorites Favorite[] // ← RELACIÓN AGREGADA AQUÍ
+}
+
+model Search {
+  id           String       @id @default(cuid())
+  origin       String
+  destination  String
+  departure    DateTime
+  return       DateTime?
+  travelers    Int
+  budget       Float?
+  travelerType TravelerType
+  createdAt    DateTime     @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String // 'flight' o 'hotel'
+  itemId    String // ID del vuelo o hotel
+  itemData  Json // Datos completos del item
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, itemId])
+}
+
+enum TravelerType {
+  ECONOMIC
+  NORMAL
+  LUXURY
+  FAMILY
+  COUPLE
+}
